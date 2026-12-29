@@ -1,17 +1,17 @@
 import request from 'supertest';
 
-import { Connection, getConnection, getRepository } from 'typeorm';
+import { DataSource } from 'typeorm';
 import createConnection from '@shared/infra/typeorm/index';
 
 import Product from '@modules/products/infra/typeorm/entities/Product';
 
 import app from '@shared/infra/http/app';
 
-let connection: Connection;
+let connection: DataSource;
 
 describe('App', () => {
   beforeAll(async () => {
-    connection = await createConnection('test-connection');
+    connection = await createConnection();
 
     await connection.query('DROP TABLE IF EXISTS orders_products');
     await connection.query('DROP TABLE IF EXISTS orders');
@@ -30,10 +30,7 @@ describe('App', () => {
   });
 
   afterAll(async () => {
-    const mainConnection = getConnection();
-
-    await connection.close();
-    await mainConnection.close();
+    await connection.destroy();
   });
 
   it('should be able to create a new customer', async () => {
@@ -209,7 +206,7 @@ describe('App', () => {
   });
 
   it('should be able to subtract an product total quantity when it is ordered', async () => {
-    const productsRepository = getRepository(Product);
+    const productsRepository = connection.getRepository(Product);
 
     const customer = await request(app).post('/customers').send({
       name: 'Rocketseat',
@@ -234,7 +231,9 @@ describe('App', () => {
         ],
       });
 
-    let foundProduct = await productsRepository.findOne(product.body.id);
+    let foundProduct = await productsRepository.findOneBy({
+      id: product.body.id,
+    });
 
     expect(foundProduct).toEqual(
       expect.objectContaining({
@@ -254,7 +253,7 @@ describe('App', () => {
         ],
       });
 
-    foundProduct = await productsRepository.findOne(product.body.id);
+    foundProduct = await productsRepository.findOneBy({ id: product.body.id });
 
     expect(foundProduct).toEqual(
       expect.objectContaining({

@@ -1,4 +1,5 @@
-import { getRepository, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
+import dataSource from '@shared/infra/typeorm/dataSource';
 
 import ICustomersRepository from '@modules/customers/repositories/ICustomersRepository';
 import ICreateCustomerDTO from '@modules/customers/dtos/ICreateCustomerDTO';
@@ -8,7 +9,7 @@ class CustomersRepository implements ICustomersRepository {
   private ormRepository: Repository<Customer>;
 
   constructor() {
-    this.ormRepository = getRepository(Customer);
+    this.ormRepository = dataSource.getRepository(Customer);
   }
 
   public async create({ name, email }: ICreateCustomerDTO): Promise<Customer> {
@@ -23,9 +24,9 @@ class CustomersRepository implements ICustomersRepository {
   }
 
   public async findById(id: string): Promise<Customer | undefined> {
-    const findCustomer = await this.ormRepository.findOne(id);
+    const findCustomer = await this.ormRepository.findOneBy({ id });
 
-    return findCustomer;
+    return findCustomer ?? undefined;
   }
 
   public async findByEmail(email: string): Promise<Customer | undefined> {
@@ -35,7 +36,7 @@ class CustomersRepository implements ICustomersRepository {
       },
     });
 
-    return findCustomer;
+    return findCustomer ?? undefined;
   }
 }
 

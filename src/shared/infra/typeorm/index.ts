@@ -1,15 +1,10 @@
-import { createConnection, getConnectionOptions, Connection } from 'typeorm';
+import { DataSource } from 'typeorm';
 
-export default async (name = 'default'): Promise<Connection> => {
-  const defaultOptions = await getConnectionOptions();
+import dataSource from './dataSource';
 
-  return createConnection(
-    Object.assign(defaultOptions, {
-      name,
-      database:
-        process.env.NODE_ENV === 'test'
-          ? 'gostack_desafio09_tests'
-          : defaultOptions.database,
-    }),
-  );
+let connection: Promise<DataSource> | undefined;
+
+export default (): Promise<DataSource> => {
+  connection ??= dataSource.initialize();
+  return connection;
 };

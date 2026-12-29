@@ -5,8 +5,7 @@ import {
   TableForeignKey,
 } from 'typeorm';
 
-export default class CreateOrderProduct1589661329120
-  implements MigrationInterface {
+export default class CreateOrderProduct1589661329120 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.createTable(
       new Table({

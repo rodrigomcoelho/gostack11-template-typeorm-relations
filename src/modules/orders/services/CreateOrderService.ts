@@ -35,9 +35,8 @@ class CreateOrderService {
       throw new AppError('Customer not found');
     }
 
-    const productsArrayRepository = await this.productsRepository.findAllById(
-      products,
-    );
+    const productsArrayRepository =
+      await this.productsRepository.findAllById(products);
 
     products.forEach(product => {
       const productIndex = productsArrayRepository.findIndex(

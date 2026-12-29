@@ -1,4 +1,5 @@
-import { getRepository, Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
+import dataSource from '@shared/infra/typeorm/dataSource';
 
 import IProductsRepository from '@modules/products/repositories/IProductsRepository';
 import ICreateProductDTO from '@modules/products/dtos/ICreateProductDTO';
@@ -13,7 +14,7 @@ class ProductsRepository implements IProductsRepository {
   private ormRepository: Repository<Product>;
 
   constructor() {
-    this.ormRepository = getRepository(Product);
+    this.ormRepository = dataSource.getRepository(Product);
   }
 
   public async create({
@@ -34,13 +35,13 @@ class ProductsRepository implements IProductsRepository {
       },
     });
 
-    return product;
+    return product ?? undefined;
   }
 
   public async findAllById(products: IFindProducts[]): Promise<Product[]> {
-    const productsArray = await this.ormRepository.findByIds(
-      products.map(product => product.id),
-    );
+    const productsArray = await this.ormRepository.findBy({
+      id: In(products.map(product => product.id)),
+    });
 
     return productsArray;
   }
@@ -48,8 +49,10 @@ class ProductsRepository implements IProductsRepository {
   public async updateQuantity(
     products: IUpdateProductsQuantityDTO[],
   ): Promise<Product[]> {
-    const stockProducts = await this.ormRepository.findByIds(products);
-    let newStock = stockProducts.map(product => {
+    const stockProducts = await this.ormRepository.findBy({
+      id: In(products.map(product => product.id)),
+    });
+    const newStock = stockProducts.map(product => {
       const productIndex = products.findIndex(p => p.id === product.id);
 
       return {
@@ -59,8 +62,6 @@ class ProductsRepository implements IProductsRepository {
     });
 
     await this.ormRepository.save(newStock);
-
-    newStock = await this.ormRepository.findByIds(products);
 
     return stockProducts;
   }
