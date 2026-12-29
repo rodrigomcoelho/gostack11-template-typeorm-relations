@@ -7,7 +7,7 @@ import FindOrderService from '@modules/orders/services/FindOrderService';
 
 export default class OrdersController {
   public async show(request: Request, response: Response): Promise<Response> {
-    const { id } = request.params;
+    const id = String(request.params.id);
     const findOrderService = container.resolve(FindOrderService);
     const order = await findOrderService.execute({ id });
 
